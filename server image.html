@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Hosting Panel</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f0f12;
+      color: #e0e0e8;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #18181f;
+      border-bottom: 1px solid #2a2a35;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+    header span { font-size: 13px; color: #6b6b80; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+    .config-bar {
+      background: #18181f;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .config-bar label { display: block; font-size: 12px; color: #6b6b80; margin-bottom: 6px; font-weight: 500; }
+    .config-bar input {
+      background: #0f0f12;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e0e0e8;
+      font-size: 14px;
+      width: 360px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .config-bar input:focus { border-color: #6366f1; }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, opacity .15s;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #5254cc; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .upload-card {
+      background: #18181f;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+    }
+
+    .upload-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field label { display: block; font-size: 12px; color: #6b6b80; margin-bottom: 6px; font-weight: 500; }
+    .field input[type="text"], .field input[type="file"] {
+      width: 100%;
+      background: #0f0f12;
+      border: 1px solid #2a2a35;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e0e0e8;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input[type="text"]:focus { border-color: #6366f1; }
+    .field input[type="file"] { cursor: pointer; }
+    .field input[type="file"]::-webkit-file-upload-button {
+      background: #2a2a35;
+      border: none;
+      color: #e0e0e8;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-right: 10px;
+    }
+
+    .preview-box {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #0f0f12;
+      border: 1px dashed #2a2a35;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .preview-box span { color: #4b4b60; font-size: 13px; }
+
+    .progress-bar {
+      height: 4px;
+      background: #2a2a35;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .progress-bar.active { display: block; }
+    .progress-fill {
+      height: 100%;
+      background: #6366f1;
+      width: 0%;
+      transition: width .3s;
+    }
+
+    .status-msg {
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .status-msg.success { background: #14532d33; border: 1px solid #16a34a55; color: #4ade80; display: block; }
+    .status-msg.error { background: #7f1d1d33; border: 1px solid #ef444455; color: #f87171; display: block; }
+    .status-msg.info { background: #1e1b4b33; border: 1px solid #6366f155; color: #a5b4fc; display: block; }
+
+    .images-card {
+      background: #18181f;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .images-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .images-header h2 { font-size: 16px; font-weight: 700; }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .image-item {
+      background: #0f0f12;
+      border: 1px solid #2a2a35;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .image-item:hover { border-color: #6366f1; }
+
+    .image-thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+      background: #1a1a24;
+    }
+
+    .image-info { padding: 12px; }
+    .image-slug {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e0e0e8;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+    .image-name {
+      font-size: 11px;
+      color: #6b6b80;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .image-actions { display: flex; gap: 6px; }
+
+    .copy-url-btn {
+      flex: 1;
+      padding: 6px;
+      border-radius: 6px;
+      background: #6366f133;
+      border: 1px solid #6366f155;
+      color: #a5b4fc;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: background .15s;
+    }
+    .copy-url-btn:hover { background: #6366f155; }
+    .copy-url-btn.copied { background: #16a34a33; border-color: #16a34a55; color: #4ade80; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #4b4b60;
+    }
+    .empty-state p { font-size: 14px; }
+
+    .badge {
+      background: #6366f122;
+      border: 1px solid #6366f133;
+      color: #a5b4fc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    @media (max-width: 640px) {
+      .upload-grid { grid-template-columns: 1fr; }
+      .config-bar { flex-direction: column; align-items: stretch; }
+      .config-bar input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🖼 Image Hosting Panel</h1>
+  <span>Upload gambar, dapatkan URL pendek</span>
+</header>
+
+<div class="container">
+
+  <!-- Server Config -->
+  <div class="config-bar">
+    <div style="flex:1">
+      <label>URL Server API (Replit)</label>
+      <input type="text" id="serverUrl" placeholder="https://your-app.replit.app" />
+    </div>
+    <button class="btn btn-primary" onclick="saveConfig()">Simpan & Muat</button>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-card">
+    <h2>Upload Gambar Baru</h2>
+
+    <div class="upload-grid">
+      <div class="field">
+        <label>Pilih File Gambar</label>
+        <input type="file" id="fileInput" accept="image/*" onchange="onFileSelected(event)" />
+      </div>
+      <div class="field">
+        <label>Slug (nama URL pendek)</label>
+        <input type="text" id="slugInput" placeholder="contoh: foto-produk-1" />
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:16px">
+      <label>Preview</label>
+      <div class="preview-box" id="previewBox">
+        <span>Preview gambar muncul di sini</span>
+      </div>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <button class="btn btn-primary" id="uploadBtn" onclick="uploadImage()" disabled>
+      Upload & Simpan
+    </button>
+  </div>
+
+  <!-- Gallery -->
+  <div class="images-card">
+    <div class="images-header">
+      <h2>Gambar Tersimpan</h2>
+      <span class="badge" id="countBadge">0 gambar</span>
+    </div>
+    <div id="imagesGrid" class="images-grid">
+      <div class="empty-state"><p>Belum ada gambar. Simpan config server dulu.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let serverUrl = localStorage.getItem("imghost_server") || "";
+  let selectedFile = null;
+
+  if (serverUrl) {
+    document.getElementById("serverUrl").value = serverUrl;
+    loadImages();
+  }
+
+  function saveConfig() {
+    serverUrl = document.getElementById("serverUrl").value.trim().replace(/\/$/, "");
+    if (!serverUrl) { alert("Masukkan URL server dulu"); return; }
+    localStorage.setItem("imghost_server", serverUrl);
+    showStatus("Config tersimpan! Memuat gambar...", "info");
+    loadImages();
+  }
+
+  function onFileSelected(e) {
+    selectedFile = e.target.files[0];
+    if (!selectedFile) { document.getElementById("uploadBtn").disabled = true; return; }
+
+    const preview = document.getElementById("previewBox");
+    preview.innerHTML = `<img src="${URL.createObjectURL(selectedFile)}" />`;
+
+    const slugInput = document.getElementById("slugInput");
+    if (!slugInput.value) {
+      slugInput.value = selectedFile.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").toLowerCase();
+    }
+
+    document.getElementById("uploadBtn").disabled = false;
+  }
+
+  async function uploadImage() {
+    if (!serverUrl) { alert("Simpan config server dulu"); return; }
+    if (!selectedFile) { alert("Pilih file gambar dulu"); return; }
+
+    const slug = document.getElementById("slugInput").value.trim();
+    if (!slug) { showStatus("Slug tidak boleh kosong", "error"); return; }
+    if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
+      showStatus("Slug hanya boleh huruf, angka, tanda hubung (-), dan underscore (_)", "error"); return;
+    }
+
+    const btn = document.getElementById("uploadBtn");
+    btn.disabled = true;
+    btn.textContent = "Mengupload...";
+
+    showProgress(10);
+    showStatus("Meminta upload URL...", "info");
+
+    try {
+      // Step 1: Request presigned URL
+      const urlRes = await fetch(`${serverUrl}/api/storage/uploads/request-url`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: selectedFile.name, size: selectedFile.size, contentType: selectedFile.type }),
+      });
+
+      if (!urlRes.ok) {
+        const err = await urlRes.json();
+        throw new Error(err.error || "Gagal mendapatkan upload URL");
+      }
+
+      const { uploadURL, objectPath } = await urlRes.json();
+      showProgress(30);
+      showStatus("Mengupload file ke storage...", "info");
+
+      // Step 2: Upload file to presigned URL
+      const uploadRes = await fetch(uploadURL, {
+        method: "PUT",
+        headers: { "Content-Type": selectedFile.type },
+        body: selectedFile,
+      });
+
+      if (!uploadRes.ok) throw new Error("Upload ke storage gagal");
+      showProgress(70);
+      showStatus("Mendaftarkan gambar...", "info");
+
+      // Step 3: Register image with slug
+      const createRes = await fetch(`${serverUrl}/api/images`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, objectPath, originalName: selectedFile.name, contentType: selectedFile.type }),
+      });
+
+      if (!createRes.ok) {
+        const err = await createRes.json();
+        throw new Error(err.error || "Gagal mendaftarkan gambar");
+      }
+
+      showProgress(100);
+      const imgUrl = `${serverUrl}/api/img/${slug}`;
+      showStatus(`✅ Berhasil! URL gambar: <a href="${imgUrl}" target="_blank" style="color:#a5b4fc">${imgUrl}</a>`, "success");
+
+      // Reset
+      document.getElementById("fileInput").value = "";
+      document.getElementById("slugInput").value = "";
+      document.getElementById("previewBox").innerHTML = `<span>Preview gambar muncul di sini</span>`;
+      selectedFile = null;
+
+      await loadImages();
+
+    } catch (err) {
+      showStatus(`❌ ${err.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Upload & Simpan";
+      setTimeout(() => hideProgress(), 1000);
+    }
+  }
+
+  async function loadImages() {
+    if (!serverUrl) return;
+    try {
+      const res = await fetch(`${serverUrl}/api/images`);
+      if (!res.ok) {
+        showStatus("Gagal memuat daftar gambar. Periksa URL server.", "error");
+        return;
+      }
+      const images = await res.json();
+      renderImages(images);
+    } catch (e) {
+      showStatus("Tidak bisa terhubung ke server. Cek URL server dan pastikan CORS aktif.", "error");
+    }
+  }
+
+  function renderImages(images) {
+    const grid = document.getElementById("imagesGrid");
+    document.getElementById("countBadge").textContent = `${images.length} gambar`;
+
+    if (images.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><p>Belum ada gambar diupload.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = images.reverse().map(img => {
+      const url = `${serverUrl}/api/img/${img.slug}`;
+      return `
+        <div class="image-item">
+          <img class="image-thumb" src="${url}" alt="${img.slug}" loading="lazy" onerror="this.style.opacity='.3'" />
+          <div class="image-info">
+            <div class="image-slug">${img.slug}</div>
+            <div class="image-name">${img.originalName}</div>
+            <div class="image-actions">
+              <div class="copy-url-btn" onclick="copyUrl('${url}', this)">📋 Copy URL</div>
+              <button class="btn btn-danger btn-sm" onclick="deleteImage('${img.slug}', this)">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function deleteImage(slug, btn) {
+    if (!confirm(`Hapus gambar "${slug}"?`)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`${serverUrl}/api/images/${slug}`, { method: "DELETE" });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
+      await loadImages();
+    } catch (e) {
+      alert("Gagal menghapus: " + e.message);
+      btn.disabled = false;
+    }
+  }
+
+  function copyUrl(url, el) {
+    navigator.clipboard.writeText(url).then(() => {
+      el.textContent = "✅ Tersalin!";
+      el.classList.add("copied");
+      setTimeout(() => { el.textContent = "📋 Copy URL"; el.classList.remove("copied"); }, 2000);
+    });
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById("statusMsg");
+    el.className = `status-msg ${type}`;
+    el.innerHTML = msg;
+  }
+
+  function showProgress(pct) {
+    document.getElementById("progressBar").classList.add("active");
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  function hideProgress() {
+    document.getElementById("progressBar").classList.remove("active");
+    document.getElementById("progressFill").style.width = "0%";
+  }
+</script>
+
+</body>
+</html>

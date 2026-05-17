@@ -1,504 +1,622 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image Hosting Panel</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onicore Image Server</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f0f12;
-      color: #e0e0e8;
-      min-height: 100vh;
+    :root {
+      --bg: #0a0a0a;
+      --dark: #111;
+      --dark2: #1a1a1a;
+      --dark3: #2a2a2a;
+      --accent: #39ff14;
+      --accent-dark: #22cc00;
+      --gray: #888;
+      --white: #fff;
+      --red: #e74c3c;
     }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--white); min-height:100vh; }
 
-    header {
-      background: #18181f;
-      border-bottom: 1px solid #2a2a35;
-      padding: 16px 32px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    /* ── LOGIN ── */
+    #login-screen {
+      display:flex; align-items:center; justify-content:center;
+      min-height:100vh;
+      background: radial-gradient(ellipse at center, #0d2006 0%, var(--bg) 70%);
     }
-
-    header h1 { font-size: 20px; font-weight: 700; color: #fff; }
-    header span { font-size: 13px; color: #6b6b80; }
-
-    .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
-
-    .config-bar {
-      background: #18181f;
-      border: 1px solid #2a2a35;
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin-bottom: 28px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-end;
+    .login-box {
+      background:var(--dark); border:1px solid var(--dark3);
+      border-radius:16px; padding:48px 40px; width:100%; max-width:400px;
+      box-shadow: 0 0 60px rgba(57,255,20,0.08);
     }
-
-    .config-bar label { display: block; font-size: 12px; color: #6b6b80; margin-bottom: 6px; font-weight: 500; }
-    .config-bar input {
-      background: #0f0f12;
-      border: 1px solid #2a2a35;
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: #e0e0e8;
-      font-size: 14px;
-      width: 360px;
-      outline: none;
-      transition: border-color .2s;
+    .login-logo {
+      font-size:28px; font-weight:800; letter-spacing:2px;
+      color:var(--accent); text-align:center; margin-bottom:8px;
+      text-shadow: 0 0 20px rgba(57,255,20,0.4);
     }
-    .config-bar input:focus { border-color: #6366f1; }
-
-    .btn {
-      padding: 10px 18px;
-      border-radius: 8px;
-      border: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .15s, opacity .15s;
+    .login-sub { text-align:center; color:var(--gray); font-size:13px; margin-bottom:32px; }
+    .login-box label { display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--gray); margin-bottom:8px; }
+    .login-box input[type="password"] {
+      width:100%; background:var(--dark2); border:1px solid var(--dark3);
+      border-radius:10px; padding:13px 16px; color:var(--white);
+      font-size:15px; outline:none; transition:border-color 0.2s;
+      font-family:'Inter',sans-serif;
     }
-    .btn:disabled { opacity: .5; cursor: not-allowed; }
-    .btn-primary { background: #6366f1; color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #5254cc; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    .btn-danger:hover:not(:disabled) { background: #dc2626; }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
-
-    .upload-card {
-      background: #18181f;
-      border: 1px solid #2a2a35;
-      border-radius: 12px;
-      padding: 28px 24px;
-      margin-bottom: 28px;
+    .login-box input[type="password"]:focus { border-color:var(--accent); }
+    .login-btn {
+      width:100%; background:var(--accent); color:#000; font-weight:700;
+      font-size:15px; padding:14px; border:none; border-radius:10px;
+      cursor:pointer; margin-top:20px; transition:all 0.2s;
+      font-family:'Inter',sans-serif; letter-spacing:0.5px;
     }
+    .login-btn:hover { background:var(--accent-dark); transform:translateY(-1px); }
+    .login-error { color:var(--red); font-size:13px; text-align:center; margin-top:12px; display:none; }
 
-    .upload-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+    /* ── MAIN APP ── */
+    #app { display:none; }
 
-    .upload-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
+    /* Navbar */
+    .navbar {
+      background:rgba(10,10,10,0.95); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--dark3); padding:0 32px;
+      display:flex; align-items:center; justify-content:space-between;
+      height:60px; position:sticky; top:0; z-index:100;
     }
+    .nav-logo { font-size:20px; font-weight:800; color:var(--accent); letter-spacing:2px; }
+    .nav-logo span { color:var(--white); }
+    .nav-right { display:flex; align-items:center; gap:16px; }
+    .nav-stats { font-size:12px; color:var(--gray); }
+    .nav-stats span { color:var(--white); font-weight:600; }
+    .logout-btn {
+      background:none; border:1px solid var(--dark3); color:var(--gray);
+      padding:7px 14px; border-radius:8px; cursor:pointer; font-size:12px;
+      font-family:'Inter',sans-serif; transition:all 0.2s;
+    }
+    .logout-btn:hover { border-color:var(--red); color:var(--red); }
 
-    .field label { display: block; font-size: 12px; color: #6b6b80; margin-bottom: 6px; font-weight: 500; }
-    .field input[type="text"], .field input[type="file"] {
-      width: 100%;
-      background: #0f0f12;
-      border: 1px solid #2a2a35;
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: #e0e0e8;
-      font-size: 14px;
-      outline: none;
-      transition: border-color .2s;
-    }
-    .field input[type="text"]:focus { border-color: #6366f1; }
-    .field input[type="file"] { cursor: pointer; }
-    .field input[type="file"]::-webkit-file-upload-button {
-      background: #2a2a35;
-      border: none;
-      color: #e0e0e8;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      margin-right: 10px;
-    }
+    /* Layout */
+    .container { max-width:1200px; margin:0 auto; padding:32px 24px; }
 
-    .preview-box {
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: #0f0f12;
-      border: 1px dashed #2a2a35;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .preview-box span { color: #4b4b60; font-size: 13px; }
+    /* Upload area */
+    .upload-section { margin-bottom:40px; }
+    .upload-section h2 { font-size:18px; font-weight:700; margin-bottom:16px; }
 
-    .progress-bar {
-      height: 4px;
-      background: #2a2a35;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 16px;
-      display: none;
+    .upload-area {
+      border:2px dashed var(--dark3); border-radius:16px;
+      padding:48px 24px; text-align:center; cursor:pointer;
+      transition:all 0.2s; background:var(--dark);
+      position:relative;
     }
-    .progress-bar.active { display: block; }
-    .progress-fill {
-      height: 100%;
-      background: #6366f1;
-      width: 0%;
-      transition: width .3s;
+    .upload-area:hover, .upload-area.drag-over {
+      border-color:var(--accent);
+      background: rgba(57,255,20,0.03);
     }
+    .upload-area input[type="file"] {
+      position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+    }
+    .upload-icon { font-size:48px; margin-bottom:12px; opacity:0.5; }
+    .upload-area h3 { font-size:16px; font-weight:600; margin-bottom:6px; }
+    .upload-area p { font-size:13px; color:var(--gray); }
+    .upload-area .supported { font-size:11px; color:var(--dark3); margin-top:8px; }
 
-    .status-msg {
-      font-size: 13px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      display: none;
-    }
-    .status-msg.success { background: #14532d33; border: 1px solid #16a34a55; color: #4ade80; display: block; }
-    .status-msg.error { background: #7f1d1d33; border: 1px solid #ef444455; color: #f87171; display: block; }
-    .status-msg.info { background: #1e1b4b33; border: 1px solid #6366f155; color: #a5b4fc; display: block; }
+    /* Progress */
+    .upload-progress { display:none; margin-top:20px; }
+    .progress-bar-wrap { background:var(--dark3); border-radius:999px; height:6px; overflow:hidden; }
+    .progress-bar { background:var(--accent); height:100%; border-radius:999px; width:0; transition:width 0.3s; }
+    .progress-text { font-size:13px; color:var(--gray); margin-top:8px; text-align:center; }
 
-    .images-card {
-      background: #18181f;
-      border: 1px solid #2a2a35;
-      border-radius: 12px;
-      padding: 24px;
+    /* Upload queue */
+    .queue-list { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+    .queue-item {
+      background:var(--dark); border:1px solid var(--dark3); border-radius:10px;
+      padding:12px 16px; display:flex; align-items:center; gap:12px;
     }
+    .queue-thumb { width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+    .queue-info { flex:1; min-width:0; }
+    .queue-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .queue-status { font-size:12px; color:var(--gray); margin-top:2px; }
+    .queue-status.success { color:var(--accent); }
+    .queue-status.error { color:var(--red); }
+    .queue-size { font-size:12px; color:var(--gray); flex-shrink:0; }
 
-    .images-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
+    /* Gallery */
+    .gallery-header {
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
     }
-    .images-header h2 { font-size: 16px; font-weight: 700; }
-
-    .images-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
+    .gallery-header h2 { font-size:18px; font-weight:700; }
+    .gallery-controls { display:flex; gap:8px; align-items:center; }
+    .search-input {
+      background:var(--dark2); border:1px solid var(--dark3); border-radius:8px;
+      padding:8px 14px; color:var(--white); font-size:13px; outline:none;
+      font-family:'Inter',sans-serif; width:200px; transition:border-color 0.2s;
     }
-
-    .image-item {
-      background: #0f0f12;
-      border: 1px solid #2a2a35;
-      border-radius: 10px;
-      overflow: hidden;
-      transition: border-color .2s;
+    .search-input:focus { border-color:var(--accent); }
+    .view-btn {
+      background:var(--dark2); border:1px solid var(--dark3); color:var(--gray);
+      padding:8px 12px; border-radius:8px; cursor:pointer; font-size:14px;
+      transition:all 0.2s;
     }
-    .image-item:hover { border-color: #6366f1; }
+    .view-btn.active, .view-btn:hover { border-color:var(--accent); color:var(--accent); }
 
-    .image-thumb {
-      width: 100%;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      display: block;
-      background: #1a1a24;
+    .gallery-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px;
     }
+    .gallery-grid.list-view { grid-template-columns:1fr; }
 
-    .image-info { padding: 12px; }
-    .image-slug {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e0e0e8;
-      margin-bottom: 4px;
-      word-break: break-all;
+    .gallery-item {
+      background:var(--dark); border:1px solid var(--dark3); border-radius:12px;
+      overflow:hidden; transition:all 0.2s;
     }
-    .image-name {
-      font-size: 11px;
-      color: #6b6b80;
-      margin-bottom: 10px;
-      word-break: break-all;
+    .gallery-item:hover { border-color:rgba(57,255,20,0.3); transform:translateY(-2px); box-shadow:0 8px 24px rgba(57,255,20,0.06); }
+    .gallery-img-wrap { position:relative; padding-top:75%; overflow:hidden; }
+    .gallery-img-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 0.3s; }
+    .gallery-item:hover .gallery-img-wrap img { transform:scale(1.05); }
+    .gallery-img-wrap .img-overlay {
+      position:absolute; inset:0; background:rgba(0,0,0,0.6);
+      display:flex; align-items:center; justify-content:center;
+      gap:8px; opacity:0; transition:opacity 0.2s;
     }
-
-    .image-actions { display: flex; gap: 6px; }
-
-    .copy-url-btn {
-      flex: 1;
-      padding: 6px;
-      border-radius: 6px;
-      background: #6366f133;
-      border: 1px solid #6366f155;
-      color: #a5b4fc;
-      font-size: 12px;
-      cursor: pointer;
-      text-align: center;
-      transition: background .15s;
+    .gallery-item:hover .img-overlay { opacity:1; }
+    .overlay-btn {
+      background:rgba(255,255,255,0.15); backdrop-filter:blur(4px);
+      border:1px solid rgba(255,255,255,0.2); color:var(--white);
+      padding:8px 14px; border-radius:8px; cursor:pointer; font-size:12px;
+      font-weight:600; transition:all 0.15s; font-family:'Inter',sans-serif;
     }
-    .copy-url-btn:hover { background: #6366f155; }
-    .copy-url-btn.copied { background: #16a34a33; border-color: #16a34a55; color: #4ade80; }
+    .overlay-btn:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+    .overlay-btn.del:hover { background:var(--red); border-color:var(--red); }
 
-    .empty-state {
-      text-align: center;
-      padding: 48px;
-      color: #4b4b60;
+    .gallery-info { padding:12px; }
+    .gallery-filename { font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:4px; }
+    .gallery-meta { font-size:11px; color:var(--gray); display:flex; justify-content:space-between; }
+    .gallery-url-row { display:flex; gap:6px; margin-top:8px; }
+    .gallery-url {
+      flex:1; background:var(--dark2); border:1px solid var(--dark3);
+      border-radius:6px; padding:6px 10px; font-size:11px; color:var(--gray);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      font-family:monospace;
     }
-    .empty-state p { font-size: 14px; }
-
-    .badge {
-      background: #6366f122;
-      border: 1px solid #6366f133;
-      color: #a5b4fc;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 99px;
+    .copy-btn {
+      background:var(--dark3); border:none; color:var(--white); padding:6px 10px;
+      border-radius:6px; cursor:pointer; font-size:11px; font-weight:600;
+      transition:all 0.15s; flex-shrink:0; font-family:'Inter',sans-serif;
     }
+    .copy-btn:hover { background:var(--accent); color:#000; }
+    .copy-btn.copied { background:var(--accent); color:#000; }
 
-    @media (max-width: 640px) {
-      .upload-grid { grid-template-columns: 1fr; }
-      .config-bar { flex-direction: column; align-items: stretch; }
-      .config-bar input { width: 100%; }
+    /* List view item */
+    .gallery-grid.list-view .gallery-item { display:flex; align-items:center; gap:16px; padding:12px; }
+    .gallery-grid.list-view .gallery-img-wrap { padding-top:0; width:80px; height:64px; flex-shrink:0; border-radius:8px; }
+    .gallery-grid.list-view .gallery-img-wrap img { position:static; width:100%; height:100%; }
+    .gallery-grid.list-view .img-overlay { display:none; }
+    .gallery-grid.list-view .gallery-info { padding:0; flex:1; min-width:0; }
+    .gallery-grid.list-view .gallery-url-row { margin-top:6px; }
+    .gallery-grid.list-view .list-actions { display:flex; gap:6px; flex-shrink:0; }
+    .list-action-btn {
+      background:var(--dark2); border:1px solid var(--dark3); color:var(--white);
+      padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px;
+      font-family:'Inter',sans-serif; transition:all 0.15s;
+    }
+    .list-action-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .list-action-btn.del:hover { border-color:var(--red); color:var(--red); }
+
+    /* Empty state */
+    .empty-state { text-align:center; padding:80px 24px; color:var(--gray); }
+    .empty-icon { font-size:48px; margin-bottom:16px; opacity:0.3; }
+    .empty-state h3 { font-size:18px; margin-bottom:8px; color:var(--white); }
+
+    /* Loading */
+    .loading { text-align:center; padding:48px; color:var(--gray); font-size:14px; }
+    .spinner { width:32px; height:32px; border:3px solid var(--dark3); border-top-color:var(--accent); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 12px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position:fixed; bottom:24px; right:24px; background:var(--dark);
+      border:1px solid var(--dark3); border-radius:10px; padding:14px 20px;
+      font-size:13px; font-weight:500; z-index:999; transform:translateY(80px);
+      opacity:0; transition:all 0.3s; max-width:320px;
+    }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .toast.success { border-color:var(--accent); color:var(--accent); }
+    .toast.error { border-color:var(--red); color:var(--red); }
+
+    /* Modal */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:500;
+      display:none; align-items:center; justify-content:center; padding:24px;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--dark); border:1px solid var(--dark3); border-radius:16px; max-width:90vw; max-height:90vh; overflow:hidden; }
+    .modal img { max-width:90vw; max-height:80vh; object-fit:contain; display:block; }
+    .modal-close { position:absolute; top:16px; right:16px; background:rgba(0,0,0,0.6); border:none; color:var(--white); width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; }
+
+    /* Config warning */
+    .config-warning {
+      background:#2a1000; border:1px solid #ff6f00; border-radius:12px;
+      padding:20px 24px; margin-bottom:32px; font-size:13px; line-height:1.7;
+    }
+    .config-warning h4 { color:#ff6f00; margin-bottom:8px; font-size:14px; }
+    .config-warning code { background:#1a0a00; padding:2px 6px; border-radius:4px; font-size:12px; color:#ffb74d; }
+
+    @media(max-width:640px) {
+      .navbar { padding:0 16px; }
+      .container { padding:20px 16px; }
+      .login-box { padding:32px 24px; }
+      .gallery-grid { grid-template-columns:repeat(2, 1fr); gap:10px; }
+      .gallery-controls { gap:6px; }
+      .search-input { width:120px; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>🖼 Image Hosting Panel</h1>
-  <span>Upload gambar, dapatkan URL pendek</span>
-</header>
-
-<div class="container">
-
-  <!-- Server Config -->
-  <div class="config-bar">
-    <div style="flex:1">
-      <label>URL Server API (Replit)</label>
-      <input type="text" id="serverUrl" placeholder="https://your-app.replit.app" />
-    </div>
-    <button class="btn btn-primary" onclick="saveConfig()">Simpan & Muat</button>
-  </div>
-
-  <!-- Upload -->
-  <div class="upload-card">
-    <h2>Upload Gambar Baru</h2>
-
-    <div class="upload-grid">
-      <div class="field">
-        <label>Pilih File Gambar</label>
-        <input type="file" id="fileInput" accept="image/*" onchange="onFileSelected(event)" />
-      </div>
-      <div class="field">
-        <label>Slug (nama URL pendek)</label>
-        <input type="text" id="slugInput" placeholder="contoh: foto-produk-1" />
-      </div>
-    </div>
-
-    <div class="field" style="margin-bottom:16px">
-      <label>Preview</label>
-      <div class="preview-box" id="previewBox">
-        <span>Preview gambar muncul di sini</span>
-      </div>
-    </div>
-
-    <div class="progress-bar" id="progressBar">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <div class="status-msg" id="statusMsg"></div>
-
-    <button class="btn btn-primary" id="uploadBtn" onclick="uploadImage()" disabled>
-      Upload & Simpan
-    </button>
-  </div>
-
-  <!-- Gallery -->
-  <div class="images-card">
-    <div class="images-header">
-      <h2>Gambar Tersimpan</h2>
-      <span class="badge" id="countBadge">0 gambar</span>
-    </div>
-    <div id="imagesGrid" class="images-grid">
-      <div class="empty-state"><p>Belum ada gambar. Simpan config server dulu.</p></div>
+  <!-- ── LOGIN SCREEN ── -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">ONICORE<span>IMG</span></div>
+      <div class="login-sub">Private Image Server</div>
+      <label>Password</label>
+      <input type="password" id="pwd-input" placeholder="Masukkan password..." onkeydown="if(event.key==='Enter') doLogin()">
+      <button class="login-btn" onclick="doLogin()">Masuk</button>
+      <div class="login-error" id="login-error">Password salah. Coba lagi.</div>
     </div>
   </div>
 
-</div>
+  <!-- ── MAIN APP ── -->
+  <div id="app">
+    <nav class="navbar">
+      <div class="nav-logo">ONICORE<span>IMG</span></div>
+      <div class="nav-right">
+        <div class="nav-stats">Total: <span id="total-count">0</span> gambar</div>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </nav>
 
-<script>
-  let serverUrl = localStorage.getItem("imghost_server") || "";
-  let selectedFile = null;
+    <div class="container">
 
-  if (serverUrl) {
-    document.getElementById("serverUrl").value = serverUrl;
-    loadImages();
-  }
+      <!-- Config warning (hidden after setup) -->
+      <div class="config-warning" id="config-warning">
+        <h4>⚠️ Setup Diperlukan</h4>
+        Sebelum digunakan, edit bagian <code>CONFIG</code> di dalam script:<br>
+        1. Daftar di <strong>imgbb.com</strong> → API → dapat API key → isi <code>IMGBB_API_KEY</code><br>
+        2. Buat project di <strong>Firebase Console</strong> → Realtime Database → copy URL → isi <code>FIREBASE_URL</code><br>
+        3. Di Firebase: Rules → set <code>read</code> & <code>write</code> ke <code>true</code> (untuk development)<br>
+        4. Ganti <code>PASSWORD</code> sesuai keinginan lo
+      </div>
 
-  function saveConfig() {
-    serverUrl = document.getElementById("serverUrl").value.trim().replace(/\/$/, "");
-    if (!serverUrl) { alert("Masukkan URL server dulu"); return; }
-    localStorage.setItem("imghost_server", serverUrl);
-    showStatus("Config tersimpan! Memuat gambar...", "info");
-    loadImages();
-  }
+      <!-- Upload -->
+      <div class="upload-section">
+        <h2>Upload Gambar</h2>
+        <div class="upload-area" id="upload-area" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+          <input type="file" id="file-input" multiple accept="image/*" onchange="handleFiles(this.files)">
+          <div class="upload-icon">🖼️</div>
+          <h3>Klik atau drag gambar ke sini</h3>
+          <p>Upload beberapa gambar sekaligus</p>
+          <p class="supported">JPG, PNG, GIF, WEBP — Maks 32MB per file</p>
+        </div>
+        <div class="queue-list" id="queue-list"></div>
+      </div>
 
-  function onFileSelected(e) {
-    selectedFile = e.target.files[0];
-    if (!selectedFile) { document.getElementById("uploadBtn").disabled = true; return; }
+      <!-- Gallery -->
+      <div class="gallery-header">
+        <h2>Galeri Gambar</h2>
+        <div class="gallery-controls">
+          <input class="search-input" id="search-input" type="text" placeholder="Cari gambar..." oninput="filterGallery()">
+          <button class="view-btn active" id="grid-btn" onclick="setView('grid')" title="Grid View">⊞</button>
+          <button class="view-btn" id="list-btn" onclick="setView('list')" title="List View">☰</button>
+        </div>
+      </div>
+      <div id="gallery-container">
+        <div class="loading"><div class="spinner"></div>Memuat galeri...</div>
+      </div>
 
-    const preview = document.getElementById("previewBox");
-    preview.innerHTML = `<img src="${URL.createObjectURL(selectedFile)}" />`;
+    </div>
+  </div>
 
-    const slugInput = document.getElementById("slugInput");
-    if (!slugInput.value) {
-      slugInput.value = selectedFile.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").toLowerCase();
-    }
+  <!-- Modal preview -->
+  <div class="modal-overlay" id="modal" onclick="closeModal()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal" onclick="event.stopPropagation()">
+      <img id="modal-img" src="" alt="">
+    </div>
+  </div>
 
-    document.getElementById("uploadBtn").disabled = false;
-  }
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
 
-  async function uploadImage() {
-    if (!serverUrl) { alert("Simpan config server dulu"); return; }
-    if (!selectedFile) { alert("Pilih file gambar dulu"); return; }
+  <script>
+    // ══════════════════════════════════════════
+    //  ⚙️  KONFIGURASI — EDIT BAGIAN INI
+    // ══════════════════════════════════════════
+    const CONFIG = {
+      PASSWORD: 'onicore2026',              // Ganti password di sini
+      IMGBB_API_KEY: 'ba3da24b6d2450b6d4a8f20da9b1fcb4',
+      FIREBASE_URL: 'https://image-oni-default-rtdb.firebaseio.com',
+    };
+    // ══════════════════════════════════════════
 
-    const slug = document.getElementById("slugInput").value.trim();
-    if (!slug) { showStatus("Slug tidak boleh kosong", "error"); return; }
-    if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
-      showStatus("Slug hanya boleh huruf, angka, tanda hubung (-), dan underscore (_)", "error"); return;
-    }
+    let images = [];
+    let currentView = 'grid';
+    const SESSION_KEY = 'onicore_img_session';
 
-    const btn = document.getElementById("uploadBtn");
-    btn.disabled = true;
-    btn.textContent = "Mengupload...";
-
-    showProgress(10);
-    showStatus("Meminta upload URL...", "info");
-
-    try {
-      // Step 1: Request presigned URL
-      const urlRes = await fetch(`${serverUrl}/api/storage/uploads/request-url`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: selectedFile.name, size: selectedFile.size, contentType: selectedFile.type }),
-      });
-
-      if (!urlRes.ok) {
-        const err = await urlRes.json();
-        throw new Error(err.error || "Gagal mendapatkan upload URL");
+    // ── AUTH ──
+    function doLogin() {
+      const pwd = document.getElementById('pwd-input').value;
+      if (pwd === CONFIG.PASSWORD) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        checkConfig();
+        loadGallery();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+        document.getElementById('pwd-input').value = '';
+        document.getElementById('pwd-input').focus();
       }
-
-      const { uploadURL, objectPath } = await urlRes.json();
-      showProgress(30);
-      showStatus("Mengupload file ke storage...", "info");
-
-      // Step 2: Upload file to presigned URL
-      const uploadRes = await fetch(uploadURL, {
-        method: "PUT",
-        headers: { "Content-Type": selectedFile.type },
-        body: selectedFile,
-      });
-
-      if (!uploadRes.ok) throw new Error("Upload ke storage gagal");
-      showProgress(70);
-      showStatus("Mendaftarkan gambar...", "info");
-
-      // Step 3: Register image with slug
-      const createRes = await fetch(`${serverUrl}/api/images`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, objectPath, originalName: selectedFile.name, contentType: selectedFile.type }),
-      });
-
-      if (!createRes.ok) {
-        const err = await createRes.json();
-        throw new Error(err.error || "Gagal mendaftarkan gambar");
-      }
-
-      showProgress(100);
-      const imgUrl = `${serverUrl}/api/img/${slug}`;
-      showStatus(`✅ Berhasil! URL gambar: <a href="${imgUrl}" target="_blank" style="color:#a5b4fc">${imgUrl}</a>`, "success");
-
-      // Reset
-      document.getElementById("fileInput").value = "";
-      document.getElementById("slugInput").value = "";
-      document.getElementById("previewBox").innerHTML = `<span>Preview gambar muncul di sini</span>`;
-      selectedFile = null;
-
-      await loadImages();
-
-    } catch (err) {
-      showStatus(`❌ ${err.message}`, "error");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Upload & Simpan";
-      setTimeout(() => hideProgress(), 1000);
     }
-  }
 
-  async function loadImages() {
-    if (!serverUrl) return;
-    try {
-      const res = await fetch(`${serverUrl}/api/images`);
-      if (!res.ok) {
-        showStatus("Gagal memuat daftar gambar. Periksa URL server.", "error");
+    function doLogout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    }
+
+    // Auto-login kalau sesi masih aktif
+    if (sessionStorage.getItem(SESSION_KEY)) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      checkConfig();
+      loadGallery();
+    }
+
+    function checkConfig() {
+      const warn = document.getElementById('config-warning');
+      if (CONFIG.IMGBB_API_KEY !== 'YOUR_IMGBB_API_KEY' && CONFIG.FIREBASE_URL !== 'YOUR_FIREBASE_URL') {
+        warn.style.display = 'none';
+      }
+    }
+
+    // ── DRAG & DROP ──
+    function handleDrag(e, over) {
+      e.preventDefault();
+      document.getElementById('upload-area').classList.toggle('drag-over', over);
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('upload-area').classList.remove('drag-over');
+      handleFiles(e.dataTransfer.files);
+    }
+
+    function handleFiles(files) {
+      if (!files || files.length === 0) return;
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) {
+          showToast('File ' + file.name + ' bukan gambar!', 'error');
+          return;
+        }
+        if (file.size > 32 * 1024 * 1024) {
+          showToast(file.name + ' terlalu besar (maks 32MB)', 'error');
+          return;
+        }
+        uploadFile(file);
+      });
+    }
+
+    // ── UPLOAD ──
+    async function uploadFile(file) {
+      if (CONFIG.IMGBB_API_KEY === 'YOUR_IMGBB_API_KEY') {
+        showToast('Isi dulu IMGBB_API_KEY di CONFIG!', 'error');
         return;
       }
-      const images = await res.json();
-      renderImages(images);
-    } catch (e) {
-      showStatus("Tidak bisa terhubung ke server. Cek URL server dan pastikan CORS aktif.", "error");
+
+      const itemId = 'q_' + Date.now() + Math.random().toString(36).slice(2);
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        // Tambah ke queue UI
+        const queueList = document.getElementById('queue-list');
+        const item = document.createElement('div');
+        item.className = 'queue-item';
+        item.id = itemId;
+        item.innerHTML = `
+          <img class="queue-thumb" src="${e.target.result}" alt="">
+          <div class="queue-info">
+            <div class="queue-name">${file.name}</div>
+            <div class="queue-status" id="status_${itemId}">Mengupload...</div>
+          </div>
+          <div class="queue-size">${formatSize(file.size)}</div>`;
+        queueList.appendChild(item);
+
+        try {
+          // Upload ke ImgBB
+          const formData = new FormData();
+          formData.append('image', file);
+          const res = await fetch(`https://api.imgbb.com/1/upload?key=${CONFIG.IMGBB_API_KEY}`, {
+            method: 'POST', body: formData
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            const imgData = {
+              id: data.data.id,
+              url: data.data.url,
+              display_url: data.data.display_url,
+              thumb: data.data.thumb?.url || data.data.url,
+              name: file.name,
+              size: file.size,
+              width: data.data.width,
+              height: data.data.height,
+              uploaded_at: new Date().toISOString(),
+              delete_url: data.data.delete_url,
+            };
+
+            // Simpan ke Firebase
+            await saveToFirebase(imgData);
+
+            document.getElementById('status_' + itemId).textContent = '✅ Berhasil diupload!';
+            document.getElementById('status_' + itemId).className = 'queue-status success';
+            showToast('✅ ' + file.name + ' berhasil diupload!', 'success');
+            loadGallery();
+          } else {
+            throw new Error(data.error?.message || 'Upload gagal');
+          }
+        } catch (err) {
+          document.getElementById('status_' + itemId).textContent = '❌ Gagal: ' + err.message;
+          document.getElementById('status_' + itemId).className = 'queue-status error';
+          showToast('❌ Gagal upload ' + file.name, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
     }
-  }
 
-  function renderImages(images) {
-    const grid = document.getElementById("imagesGrid");
-    document.getElementById("countBadge").textContent = `${images.length} gambar`;
-
-    if (images.length === 0) {
-      grid.innerHTML = `<div class="empty-state"><p>Belum ada gambar diupload.</p></div>`;
-      return;
+    // ── FIREBASE ──
+    async function saveToFirebase(imgData) {
+      if (CONFIG.FIREBASE_URL === 'YOUR_FIREBASE_URL') return;
+      const url = CONFIG.FIREBASE_URL.replace(/\/$/, '') + '/images/' + imgData.id + '.json';
+      await fetch(url, { method: 'PUT', body: JSON.stringify(imgData) });
     }
 
-    grid.innerHTML = images.reverse().map(img => {
-      const url = `${serverUrl}/api/img/${img.slug}`;
-      return `
-        <div class="image-item">
-          <img class="image-thumb" src="${url}" alt="${img.slug}" loading="lazy" onerror="this.style.opacity='.3'" />
-          <div class="image-info">
-            <div class="image-slug">${img.slug}</div>
-            <div class="image-name">${img.originalName}</div>
-            <div class="image-actions">
-              <div class="copy-url-btn" onclick="copyUrl('${url}', this)">📋 Copy URL</div>
-              <button class="btn btn-danger btn-sm" onclick="deleteImage('${img.slug}', this)">🗑</button>
+    async function loadFromFirebase() {
+      if (CONFIG.FIREBASE_URL === 'YOUR_FIREBASE_URL') return [];
+      try {
+        const url = CONFIG.FIREBASE_URL.replace(/\/$/, '') + '/images.json';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data) return [];
+        return Object.values(data).sort((a,b) => new Date(b.uploaded_at) - new Date(a.uploaded_at));
+      } catch { return []; }
+    }
+
+    async function deleteFromFirebase(id) {
+      if (CONFIG.FIREBASE_URL === 'YOUR_FIREBASE_URL') return;
+      const url = CONFIG.FIREBASE_URL.replace(/\/$/, '') + '/images/' + id + '.json';
+      await fetch(url, { method: 'DELETE' });
+    }
+
+    // ── GALLERY ──
+    async function loadGallery() {
+      const container = document.getElementById('gallery-container');
+      container.innerHTML = '<div class="loading"><div class="spinner"></div>Memuat galeri...</div>';
+      images = await loadFromFirebase();
+      document.getElementById('total-count').textContent = images.length;
+      renderGallery(images);
+    }
+
+    function renderGallery(imgs) {
+      const container = document.getElementById('gallery-container');
+      if (imgs.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🖼️</div><h3>Belum ada gambar</h3><p>Upload gambar pertama lo di atas!</p></div>`;
+        return;
+      }
+      const grid = document.createElement('div');
+      grid.className = 'gallery-grid' + (currentView === 'list' ? ' list-view' : '');
+      grid.innerHTML = imgs.map(img => renderItem(img)).join('');
+      container.innerHTML = '';
+      container.appendChild(grid);
+    }
+
+    function renderItem(img) {
+      const date = new Date(img.uploaded_at).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+      const size = formatSize(img.size);
+      if (currentView === 'list') {
+        return `<div class="gallery-item">
+          <div class="gallery-img-wrap" style="cursor:pointer" onclick="openModal('${img.display_url}')">
+            <img src="${img.thumb || img.display_url}" alt="${img.name}" loading="lazy">
+          </div>
+          <div class="gallery-info">
+            <div class="gallery-filename">${img.name}</div>
+            <div class="gallery-meta"><span>${date}</span><span>${size}${img.width ? ' · '+img.width+'×'+img.height : ''}</span></div>
+            <div class="gallery-url-row">
+              <div class="gallery-url">${img.display_url}</div>
+              <button class="copy-btn" onclick="copyUrl('${img.display_url}', this)">Copy</button>
             </div>
           </div>
+          <div class="list-actions">
+            <button class="list-action-btn" onclick="openModal('${img.display_url}')">👁</button>
+            <button class="list-action-btn del" onclick="deleteImage('${img.id}', this)">🗑</button>
+          </div>
+        </div>`;
+      }
+      return `<div class="gallery-item">
+        <div class="gallery-img-wrap">
+          <img src="${img.thumb || img.display_url}" alt="${img.name}" loading="lazy">
+          <div class="img-overlay">
+            <button class="overlay-btn" onclick="openModal('${img.display_url}')">👁 Lihat</button>
+            <button class="overlay-btn del" onclick="deleteImage('${img.id}', this)">🗑</button>
+          </div>
         </div>
-      `;
-    }).join("");
-  }
-
-  async function deleteImage(slug, btn) {
-    if (!confirm(`Hapus gambar "${slug}"?`)) return;
-    btn.disabled = true;
-    try {
-      const res = await fetch(`${serverUrl}/api/images/${slug}`, { method: "DELETE" });
-      if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
-      await loadImages();
-    } catch (e) {
-      alert("Gagal menghapus: " + e.message);
-      btn.disabled = false;
+        <div class="gallery-info">
+          <div class="gallery-filename">${img.name}</div>
+          <div class="gallery-meta"><span>${date}</span><span>${size}</span></div>
+          <div class="gallery-url-row">
+            <div class="gallery-url">${img.display_url}</div>
+            <button class="copy-btn" onclick="copyUrl('${img.display_url}', this)">Copy</button>
+          </div>
+        </div>
+      </div>`;
     }
-  }
 
-  function copyUrl(url, el) {
-    navigator.clipboard.writeText(url).then(() => {
-      el.textContent = "✅ Tersalin!";
-      el.classList.add("copied");
-      setTimeout(() => { el.textContent = "📋 Copy URL"; el.classList.remove("copied"); }, 2000);
-    });
-  }
+    function filterGallery() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = q ? images.filter(img => img.name.toLowerCase().includes(q)) : images;
+      renderGallery(filtered);
+    }
 
-  function showStatus(msg, type) {
-    const el = document.getElementById("statusMsg");
-    el.className = `status-msg ${type}`;
-    el.innerHTML = msg;
-  }
+    function setView(v) {
+      currentView = v;
+      document.getElementById('grid-btn').classList.toggle('active', v === 'grid');
+      document.getElementById('list-btn').classList.toggle('active', v === 'list');
+      renderGallery(images);
+    }
 
-  function showProgress(pct) {
-    document.getElementById("progressBar").classList.add("active");
-    document.getElementById("progressFill").style.width = pct + "%";
-  }
+    // ── ACTIONS ──
+    async function deleteImage(id, btn) {
+      if (!confirm('Hapus gambar ini?')) return;
+      btn.textContent = '...';
+      await deleteFromFirebase(id);
+      images = images.filter(i => i.id !== id);
+      document.getElementById('total-count').textContent = images.length;
+      renderGallery(images);
+      showToast('Gambar dihapus', 'success');
+    }
 
-  function hideProgress() {
-    document.getElementById("progressBar").classList.remove("active");
-    document.getElementById("progressFill").style.width = "0%";
-  }
-</script>
+    function copyUrl(url, btn) {
+      navigator.clipboard.writeText(url).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+      });
+    }
 
+    function openModal(url) {
+      document.getElementById('modal-img').src = url;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      document.getElementById('modal-img').src = '';
+    }
+
+    // ── UTILS ──
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+      return (bytes/1048576).toFixed(1) + ' MB';
+    }
+
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + (type || '');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
 </body>
 </html>
